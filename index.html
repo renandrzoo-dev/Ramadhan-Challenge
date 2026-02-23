@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramadhan Ultimate Challenge</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: white;
+  transition: 0.3s;
+}
+
+.container {
+  max-width: 650px;
+  margin: 40px auto;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(15px);
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1 { text-align: center; }
+
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  margin-bottom: 15px;
+}
+
+.task {
+  background: rgba(255,255,255,0.1);
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.progress-container {
+  background: rgba(255,255,255,0.2);
+  border-radius: 30px;
+  overflow: hidden;
+  margin: 15px 0;
+  height: 22px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00c9ff, #92fe9d);
+  text-align: center;
+  font-size: 12px;
+  line-height: 22px;
+  transition: width 0.4s ease;
+}
+
+.stats-box {
+  background: rgba(255,255,255,0.15);
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.reset-btn { background: crimson; color: white; }
+.dark-btn { background: black; color: white; }
+
+.badge {
+  margin-top: 15px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.dark-mode {
+  background: #121212;
+}
+
+.dark-mode .container {
+  background: #1f1f1f;
+}
+
+.dark-mode .task {
+  background: #2a2a2a;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🌙 Ramadhan Ultimate Challenge</h1>
+
+<select id="daySelect"></select>
+
+<div id="tasks"></div>
+
+<div class="progress-container">
+  <div class="progress-bar" id="dailyProgress">0%</div>
+</div>
+
+<div class="stats-box">
+  Total Ramadhan Progress:
+  <div class="progress-container">
+    <div class="progress-bar" id="totalProgress">0%</div>
+  </div>
+</div>
+
+<div class="badge" id="badge"></div>
+
+<div class="button-group">
+  <button class="reset-btn" onclick="resetDay()">Reset Hari</button>
+  <button class="dark-btn" onclick="toggleDark()">Dark Mode</button>
+</div>
+
+</div>
+
+<script>
+
+const taskList = [
+"Sholat Shubuh Berjama'ah",
+"Sholat Dzuhur Berjama'ah",
+"Sholat Asr Berjama'ah",
+"Sholat Maghrib Berjama'ah",
+"Sholat Isya Berjama'ah",
+"Sholat Tarawih",
+"Dzikr Pagi",
+"Dzikr Sore",
+"Tilawah 1 juz",
+"Sedekah",
+"Olahraga 10 menit",
+"Tidak ghibah"
+];
+
+const daySelect = document.getElementById("daySelect");
+const tasksContainer = document.getElementById("tasks");
+
+for (let i = 1; i <= 30; i++) {
+  const option = document.createElement("option");
+  option.value = i;
+  option.textContent = "Hari " + i;
+  daySelect.appendChild(option);
+}
+
+daySelect.addEventListener("change", loadTasks);
+
+function loadTasks() {
+  tasksContainer.innerHTML = "";
+  const day = daySelect.value;
+
+  taskList.forEach((task, index) => {
+    const div = document.createElement("div");
+    div.className = "task";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = localStorage.getItem(`day${day}-task${index}`) === "true";
+
+    checkbox.addEventListener("change", () => {
+      localStorage.setItem(`day${day}-task${index}`, checkbox.checked);
+      updateDailyProgress();
+      updateTotalProgress();
+      updateBadge();
+    });
+
+    const label = document.createElement("label");
+    label.appendChild(checkbox);
+    label.append(" " + task);
+
+    div.appendChild(label);
+    tasksContainer.appendChild(div);
+  });
+
+  updateDailyProgress();
+}
+
+function updateDailyProgress() {
+  const day = daySelect.value;
+  let checked = 0;
+
+  taskList.forEach((_, index) => {
+    if (localStorage.getItem(`day${day}-task${index}`) === "true") {
+      checked++;
+    }
+  });
+
+  const percent = Math.round((checked / taskList.length) * 100);
+  const bar = document.getElementById("dailyProgress");
+  bar.style.width = percent + "%";
+  bar.innerText = percent + "%";
+}
+
+function updateTotalProgress() {
+  let totalChecked = 0;
+  let totalTasks = 30 * taskList.length;
+
+  for (let day = 1; day <= 30; day++) {
+    taskList.forEach((_, index) => {
+      if (localStorage.getItem(`day${day}-task${index}`) === "true") {
+        totalChecked++;
+      }
+    });
+  }
+
+  const percent = Math.round((totalChecked / totalTasks) * 100);
+  const bar = document.getElementById("totalProgress");
+  bar.style.width = percent + "%";
+  bar.innerText = percent + "%";
+}
+
+function updateBadge() {
+  let totalChecked = 0;
+
+  for (let day = 1; day <= 30; day++) {
+    taskList.forEach((_, index) => {
+      if (localStorage.getItem(`day${day}-task${index}`) === "true") {
+        totalChecked++;
+      }
+    });
+  }
+
+  const totalTasks = 30 * taskList.length;
+
+  const badge = document.getElementById("badge");
+
+  if (totalChecked === totalTasks) {
+    badge.innerHTML = "🏆 SELAMAT! Kamu Menyelesaikan 100% Ramadhan Challenge!";
+  } else {
+    badge.innerHTML = "";
+  }
+}
+
+function resetDay() {
+  const day = daySelect.value;
+  taskList.forEach((_, index) => {
+    localStorage.removeItem(`day${day}-task${index}`);
+  });
+  loadTasks();
+  updateTotalProgress();
+  updateBadge();
+}
+
+function toggleDark() {
+  document.body.classList.toggle("dark-mode");
+  localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+}
+
+if (localStorage.getItem("darkMode") === "true") {
+  document.body.classList.add("dark-mode");
+}
+
+daySelect.value = 1;
+loadTasks();
+updateTotalProgress();
+updateBadge();
+
+</script>
+
+</body>
+</html>
